@@ -4,11 +4,12 @@ on:
   push:
     paths:
       - 'ios-companion/**'
+      - '.github/workflows/build-ios-ipa.yml'
   workflow_dispatch:
 
 jobs:
   build-ipa:
-    runs-on: macos-14
+    runs-on: macos-latest
     defaults:
       run:
         working-directory: ios-companion
