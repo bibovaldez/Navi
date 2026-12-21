@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key>
+    <string>NAVI</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.navi.band10.ios</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>NAVI uses your GPS location to calculate turn-by-turn directions for your Xiaomi Smart Band 10.</string>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>NAVI requires background location access so turn alerts continue reaching your Xiaomi Smart Band 10 while your iPhone 13 screen is locked.</string>
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>location</string>
+    </array>
+</dict>
+</plist>

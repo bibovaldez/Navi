@@ -1,0 +1,397 @@
+:root {
+  color-scheme: dark;
+  --bg: #080a0f;
+  --panel: #10141d;
+  --border: #1e2636;
+  --text: #f3f6fc;
+  --muted: #8b95a7;
+  --blue: #1e90ff;
+  --green: #22c55e;
+  --amber: #f59e0b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+  background: #0b0e15;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 12px var(--blue);
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+}
+
+.badge, .badge-small, .pill {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #161c28;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.pill-ok {
+  color: var(--green);
+  border-color: rgba(34, 197, 94, 0.35);
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.pill-warn {
+  color: var(--amber);
+  border-color: rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 28px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Xiaomi Smart Band 10 Hardware Bezel (Exact 212x520 Capsule Geometry) */
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.band-assembly {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+}
+
+.band-strap {
+  width: 124px;
+  height: 46px;
+  background: linear-gradient(90deg, #12151c 0%, #1c202a 50%, #12151c 100%);
+  border-left: 1px solid #262c38;
+  border-right: 1px solid #262c38;
+}
+
+.band-strap-top {
+  border-radius: 16px 16px 0 0;
+}
+
+.band-strap-bottom {
+  border-radius: 0 0 16px 16px;
+}
+
+.band-chassis {
+  padding: 10px;
+  border-radius: 118px;
+  background: linear-gradient(145deg, #3a4150 0%, #171b24 55%, #2b3140 100%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+  transition: transform 80ms ease;
+}
+
+.band-chassis.vibrating {
+  animation: buzz 0.14s linear infinite;
+}
+
+@keyframes buzz {
+  0%   { transform: translateX(0); }
+  25%  { transform: translateX(-2.5px); }
+  75%  { transform: translateX(2.5px); }
+  100% { transform: translateX(0); }
+}
+
+.band-bezel {
+  padding: 6px;
+  border-radius: 110px;
+  background: #000000;
+  border: 1px solid #242a38;
+}
+
+#bandCanvas {
+  display: block;
+  width: 212px;
+  height: 520px;
+  border-radius: 106px;
+  cursor: pointer;
+  background: #000000;
+}
+
+.stage-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.mode-switcher {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  justify-content: center;
+}
+
+.btn-mode {
+  flex: 1;
+  background: var(--panel);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-mode.active {
+  background: rgba(30, 144, 255, 0.16);
+  color: var(--text);
+  border-color: var(--blue);
+}
+
+.haptic-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.haptic-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3a4457;
+}
+
+.haptic-indicator.active .haptic-dot {
+  background: var(--blue);
+  box-shadow: 0 0 10px var(--blue);
+}
+
+/* Right Control Deck */
+.deck {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.panel-head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.playback-btns {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.scenario-row select,
+.route-form input,
+select {
+  background: #090c12;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.scenario-row select {
+  width: 100%;
+}
+
+.muted-copy {
+  margin: 8px 0 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.toggles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .toggles-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.btn {
+  background: #171e2c;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: #364461;
+}
+
+.btn-primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+
+.btn-warn {
+  color: var(--amber);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.route-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .route-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ancs-card {
+  background: #07090e;
+  border: 1px solid #242d3f;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.ancs-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.ancs-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ancs-body {
+  font-size: 13px;
+  color: #a6b0c3;
+  margin-top: 2px;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 640px) {
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.metric {
+  background: #090c12;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metric-label {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.metric-val {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.packet-box {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #06080c;
+  border: 1px solid var(--border);
+  color: #7dd3fc;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}

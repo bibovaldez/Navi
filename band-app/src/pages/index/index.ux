@@ -1,0 +1,185 @@
+<template>
+  <div class="root" onclick="cycleMode" onlongpress="togglePause" onswipe="handleSwipe">
+    <canvas id="naviCanvas" class="canvas"></canvas>
+  </div>
+</template>
+
+<style>
+.root {
+  width: 212px;
+  height: 520px;
+  background-color: #000000;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.canvas {
+  width: 212px;
+  height: 520px;
+}
+</style>
+
+<script>
+import interconnect from '@system.interconnect';
+import brightness from '@system.brightness';
+import storage from '@system.storage';
+import {
+  NAV_MODE,
+  createBandState,
+  applyIncomingPacket
+} from '../../common/protocol.js';
+import { renderBandFrame } from '../../common/vector-renderer.js';
+import { triggerHaptic } from '../../common/haptics.js';
+
+export default {
+  private: {
+    mode: NAV_MODE.LIVE_MAP,
+    hapticsEnabled: true,
+    dirty: true
+  },
+
+  onInit() {
+    this.navState = createBandState();
+    this.conn = null;
+    this.watchdogTimer = null;
+    this.reconnectTimer = null;
+
+    this.restoreCachedRoute();
+    this.initInterconnect();
+  },
+
+  onReady() {
+    this.keepScreenAwake(true);
+    this.ctx = this.$element('naviCanvas').getContext('2d');
+    this.drawIfDirty(true);
+
+    // Lightweight 1Hz watchdog for stale-data & disconnect alerts (zero redundant redraws)
+    this.watchdogTimer = setInterval(() => {
+      const now = Date.now();
+      if (this.navState.lastReceivedAt > 0 && now - this.navState.lastReceivedAt >= 5000) {
+        this.dirty = true;
+      }
+      this.drawIfDirty(false);
+    }, 1000);
+  },
+
+  onDestroy() {
+    this.keepScreenAwake(false);
+    if (this.watchdogTimer) clearInterval(this.watchdogTimer);
+    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+  },
+
+  keepScreenAwake(keep) {
+    try {
+      brightness.setKeepScreenOn({ keepScreenOn: keep });
+    } catch (_) {}
+  },
+
+  restoreCachedRoute() {
+    try {
+      storage.get({
+        key: 'navi_last_route',
+        success: (data) => {
+          if (data) {
+            applyIncomingPacket(this.navState, data, Date.now());
+            this.navState.connected = false;
+            this.dirty = true;
+          }
+        }
+      });
+    } catch (_) {}
+  },
+
+  cacheRouteInit(rawJson) {
+    try {
+      storage.set({ key: 'navi_last_route', value: rawJson });
+    } catch (_) {}
+  },
+
+  initInterconnect() {
+    try {
+      this.conn = interconnect.instance();
+      this.conn.onopen = () => {
+        this.navState.connected = true;
+        this.dirty = true;
+        this.drawIfDirty(false);
+        this.sendControl({ cmd: 'hello', v: 1, mode: this.mode });
+      };
+      this.conn.onmessage = (evt) => {
+        const raw = evt && evt.data ? evt.data : evt;
+        const res = applyIncomingPacket(this.navState, raw, Date.now());
+        if (res.accepted) {
+          if (res.kind === 'init' && typeof raw === 'string') {
+            this.cacheRouteInit(raw);
+          }
+          if (res.haptic) {
+            triggerHaptic(res.haptic, this.hapticsEnabled);
+          }
+          this.dirty = true;
+          this.drawIfDirty(false);
+        }
+      };
+      this.conn.onclose = () => {
+        this.navState.connected = false;
+        this.dirty = true;
+        this.drawIfDirty(false);
+        this.scheduleReconnect();
+      };
+      this.conn.onerror = () => {
+        this.navState.connected = false;
+        this.dirty = true;
+        this.scheduleReconnect();
+      };
+    } catch (_) {
+      this.navState.connected = false;
+    }
+  },
+
+  scheduleReconnect() {
+    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+    this.reconnectTimer = setTimeout(() => {
+      this.initInterconnect();
+    }, 3000);
+  },
+
+  sendControl(payload) {
+    if (!this.conn) return;
+    try {
+      this.conn.send({ data: JSON.stringify(payload) });
+    } catch (_) {}
+  },
+
+  cycleMode() {
+    this.mode = (this.mode + 1) % 3;
+    this.dirty = true;
+    this.drawIfDirty(false);
+    this.sendControl({ cmd: 'mode', mode: this.mode });
+  },
+
+  togglePause() {
+    this.navState.paused = !this.navState.paused;
+    this.dirty = true;
+    this.drawIfDirty(false);
+    this.sendControl({ cmd: 'pause', paused: this.navState.paused });
+  },
+
+  handleSwipe(e) {
+    if (e.direction === 'up') {
+      this.navState.lowBattery = !this.navState.lowBattery;
+      this.dirty = true;
+      this.drawIfDirty(false);
+      this.sendControl({ cmd: 'eco', lowBattery: this.navState.lowBattery });
+    } else if (e.direction === 'down') {
+      this.navState.theme = this.navState.theme === 'night' ? 'day' : 'night';
+      this.dirty = true;
+      this.drawIfDirty(false);
+    }
+  },
+
+  drawIfDirty(force) {
+    if (!this.ctx || (!this.dirty && !force)) return;
+    this.dirty = false;
+    renderBandFrame(this.ctx, this.navState, this.mode, Date.now());
+  }
+};
+</script>

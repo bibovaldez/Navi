@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NAVI — Xiaomi Smart Band 10 Simulator & Companion</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <h1>NAVI</h1>
+      <span class="badge">Xiaomi Smart Band 10 · 212×520 AMOLED</span>
+    </div>
+    <div class="topbar-meta">
+      <span id="connPill" class="pill pill-ok">INTERCONNECT READY</span>
+      <span class="pill pill-muted">iPhone 13 ANCS + Android SDK</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT: Exact 212x520 Xiaomi Smart Band 10 Hardware Simulator -->
+    <section class="stage" aria-label="Xiaomi Smart Band 10 Hardware Display">
+      <div class="band-assembly" id="bandAssembly">
+        <div class="band-strap band-strap-top"></div>
+        <div class="band-chassis" id="bandChassis">
+          <div class="band-bezel">
+            <canvas id="bandCanvas" width="212" height="520" title="Tap to switch navigation mode"></canvas>
+          </div>
+        </div>
+        <div class="band-strap band-strap-bottom"></div>
+      </div>
+
+      <div class="stage-controls">
+        <div class="mode-switcher" role="group" aria-label="Display Mode">
+          <button class="btn-mode active" data-mode="0">1. Live Map</button>
+          <button class="btn-mode" data-mode="1">2. Turn by Turn</button>
+          <button class="btn-mode" data-mode="2">3. Ultra Minimal</button>
+        </div>
+        <div class="haptic-indicator" id="hapticIndicator">
+          <span class="haptic-dot"></span>
+          <span id="hapticLabel">Haptics idle · Tap watch screen to cycle mode</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Companion Control Deck, Scenarios, iPhone 13 ANCS Preview & Telemetry -->
+    <section class="deck">
+      <!-- Scenario & Playback -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Simulated Test Scenarios (9 Required Conditions)</h2>
+          <div class="playback-btns">
+            <button id="btnPlayPause" class="btn btn-primary">Pause</button>
+            <button id="btnRestart" class="btn">Restart</button>
+            <select id="speedSelect" aria-label="Simulation Speed">
+              <option value="1">1× Real-Time</option>
+              <option value="2" selected>2× Fast</option>
+              <option value="4">4× Rapid</option>
+            </select>
+          </div>
+        </div>
+        <div class="scenario-row">
+          <select id="scenarioSelect" aria-label="Select Scenario"></select>
+        </div>
+        <p id="scenarioDesc" class="muted-copy"></p>
+
+        <div class="toggles-grid">
+          <button id="btnGpsLoss" class="btn btn-warn">Inject GPS Loss (6s)</button>
+          <button id="btnBleDrop" class="btn btn-warn">Inject BLE Drop (7s)</button>
+          <button id="btnReroute" class="btn btn-warn">Simulate Missed Turn</button>
+          <button id="btnTheme" class="btn">Theme: Night (AMOLED)</button>
+          <button id="btnUnits" class="btn">Units: Metric (m/km)</button>
+          <button id="btnEco" class="btn">Low-Battery: Off</button>
+        </div>
+      </div>
+
+      <!-- Real-World Destination Search (OSRM + Nominatim) -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Live Route Search (OpenStreetMap + OSRM)</h2>
+          <select id="travelModeSelect" aria-label="Travel Mode">
+            <option value="drive">Driving</option>
+            <option value="moto">Motorcycle</option>
+            <option value="bike">Cycling</option>
+            <option value="walk">Walking</option>
+          </select>
+        </div>
+        <form id="routeForm" class="route-form">
+          <input id="originInput" type="text" placeholder="Origin (e.g. Chicago Union Station)" value="Burr Ridge, IL" />
+          <input id="destInput" type="text" placeholder="Destination (e.g. Oakbrook Center)" value="Oakbrook Center, IL" />
+          <button type="submit" class="btn btn-primary">Route</button>
+        </form>
+        <p id="routeStatus" class="muted-copy">Uses public Nominatim + OSRM APIs when online; falls back cleanly to built-in scenarios offline.</p>
+      </div>
+
+      <!-- iPhone 13 ANCS Notification Mirror -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2>iPhone 13 Bridge Preview (iOS ANCS → Mi Fitness → Band 10)</h2>
+          <span class="badge-small">Works with Screen Locked</span>
+        </div>
+        <div class="ancs-card">
+          <div class="ancs-header">
+            <span class="ancs-app">NAVI · iPhone 13</span>
+            <span class="ancs-time" id="ancsTime">now</span>
+          </div>
+          <div class="ancs-title" id="ancsTitle">→ 180m · Burr Ridge Pkwy</div>
+          <div class="ancs-body" id="ancsBody">Then ↰ · ETA 20:42 · 1.2 km left</div>
+        </div>
+      </div>
+
+      <!-- Live Performance & BLE Telemetry -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Live Performance & BLE Wire Telemetry</h2>
+          <span class="badge-small" id="fpsBadge">Frame: -- ms</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric">
+            <span class="metric-label">Delta Packet</span>
+            <span class="metric-val" id="mPacketBytes">0 B</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Adaptive Rate</span>
+            <span class="metric-val" id="mInterval">0 ms</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Seq / Freshness</span>
+            <span class="metric-val" id="mFreshness">#0 · 0ms</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Total Sent</span>
+            <span class="metric-val" id="mTotalKb">0.0 KB</span>
+          </div>
+        </div>
+        <pre id="packetInspector" class="packet-box">{}</pre>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

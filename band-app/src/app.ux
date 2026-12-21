@@ -1,0 +1,10 @@
+<script>
+export default {
+  onCreate() {
+    console.info('[NAVI] Band 10 Vela app started');
+  },
+  onDestroy() {
+    console.info('[NAVI] Band 10 Vela app destroyed');
+  }
+};
+</script>

@@ -1,0 +1,28 @@
+name: Build NAVI Android APK
+
+on:
+  push:
+    paths:
+      - 'android-companion/**'
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-companion
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Debug APK
+        run: gradle assembleDebug
+      - name: Upload NAVI APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: navi-android-companion-debug
+          path: android-companion/app/build/outputs/apk/debug/*.apk

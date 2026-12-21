@@ -1,0 +1,9 @@
+{
+  "name": "navi-band10-vela",
+  "version": "1.0.0",
+  "description": "NAVI Xiaomi Vela Quick App for Xiaomi Smart Band 10 (212x520)",
+  "type": "module",
+  "scripts": {
+    "pack": "node scripts/pack-rpk.mjs"
+  }
+}
