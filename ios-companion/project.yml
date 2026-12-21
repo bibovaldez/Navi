@@ -17,6 +17,7 @@ targets:
       - path: .
         excludes:
           - project.yml
+          - Info.plist
           - "*.md"
     info:
       path: Info.plist
