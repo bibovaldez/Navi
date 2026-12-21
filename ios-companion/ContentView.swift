@@ -72,7 +72,7 @@ struct ContentView: View {
                 }
                 .pickerStyle(.segmented)
 
-                // Units & Low-Battery Toggles
+                // Units, Low-Battery & 1-Tap Band 10 ANCS Link Test
                 HStack {
                     Toggle("mi/ft", isOn: $nav.imperialUnits)
                     Spacer()
@@ -80,6 +80,16 @@ struct ContentView: View {
                 }
                 .font(.caption)
                 .foregroundColor(.gray)
+
+                Button {
+                    nav.sendTestBandBuzz()
+                } label: {
+                    Label("Test Mi Band 10 Buzz (Lock Screen in 4s)", systemImage: "applewatch.radiowaves.left.and.right")
+                        .font(.caption.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .tint(.blue)
 
                 // Results List
                 List(nav.searchResults, id: \.self) { item in

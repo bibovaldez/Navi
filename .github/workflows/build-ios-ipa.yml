@@ -1,0 +1,48 @@
+name: Build NAVI iOS IPA (iPhone 13)
+
+on:
+  push:
+    paths:
+      - 'ios-companion/**'
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-14
+    defaults:
+      run:
+        working-directory: ios-companion
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build Unsigned iOS App Bundle
+        run: |
+          xcodebuild \
+            -project NAVI.xcodeproj \
+            -scheme NAVI \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package Unsigned IPA for Sideloadly / AltStore
+        run: |
+          mkdir -p dist/Payload
+          cp -r build/Build/Products/Release-iphoneos/NAVI.app dist/Payload/
+          cd dist
+          zip -r NAVI-iPhone13-unsigned.ipa Payload
+
+      - name: Upload iPhone 13 IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NAVI-iPhone13-IPA
+          path: ios-companion/dist/NAVI-iPhone13-unsigned.ipa

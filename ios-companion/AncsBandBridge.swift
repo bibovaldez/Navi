@@ -56,12 +56,16 @@ final class AncsBandBridge {
         center.add(req, withCompletionHandler: nil)
     }
 
-    func pushStatusAlert(title: String, body: String) {
+    func pushStatusAlert(title: String, body: String, delaySeconds: TimeInterval = 0) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
+        content.sound = .default
         content.interruptionLevel = .timeSensitive
-        let req = UNNotificationRequest(identifier: "com.navi.band10.status", content: content, trigger: nil)
+        let trigger: UNNotificationTrigger? = delaySeconds > 0
+            ? UNTimeIntervalNotificationTrigger(timeInterval: delaySeconds, repeats: false)
+            : nil
+        let req = UNNotificationRequest(identifier: "com.navi.band10.status", content: content, trigger: trigger)
         center.add(req, withCompletionHandler: nil)
     }
 

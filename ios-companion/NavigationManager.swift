@@ -110,6 +110,17 @@ final class NavigationManager: NSObject, ObservableObject, CLLocationManagerDele
         statusLine = "Navigation ended"
     }
 
+    /// Sends a test turn alert 4 seconds from now so the user can lock their iPhone 13
+    /// and verify that Mi Fitness forwards it to the Xiaomi Smart Band 10 via Apple ANCS.
+    func sendTestBandBuzz() {
+        statusLine = "Lock iPhone now — Band 10 test buzz in 4s..."
+        bandBridge.pushStatusAlert(
+            title: "↰ 150m · Test Turn",
+            body: "NAVI Linked · Mi Band 10 ANCS Ready",
+            delaySeconds: 4.0
+        )
+    }
+
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let loc = locations.last else { return }
         Task { @MainActor in
